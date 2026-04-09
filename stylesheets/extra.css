@@ -1,0 +1,63 @@
+﻿:root {
+  --md-primary-fg-color: #0f766e;
+  --md-primary-fg-color--light: #14b8a6;
+  --md-primary-fg-color--dark: #115e59;
+  --md-accent-fg-color: #f59e0b;
+}
+
+.md-header {
+  background: linear-gradient(90deg, #0f766e, #115e59);
+}
+
+.md-main {
+  background:
+    radial-gradient(1000px 400px at 85% -5%, rgba(245, 158, 11, 0.10), transparent 60%),
+    radial-gradient(900px 360px at 8% 0%, rgba(20, 184, 166, 0.10), transparent 60%);
+}
+
+.md-typeset h1 {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #0f172a;
+}
+
+.md-typeset h2 {
+  border-left: 4px solid #f59e0b;
+  padding-left: 0.5rem;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.home-card {
+  display: block;
+  text-decoration: none !important;
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(15, 118, 110, 0.25);
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 35px rgba(15, 23, 42, 0.12);
+  border-color: rgba(15, 118, 110, 0.45);
+}
+
+.home-card h3 {
+  margin: 0 0 0.45rem;
+  color: #0f766e;
+}
+
+.home-card p {
+  margin: 0;
+  color: #334155;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}

@@ -1,0 +1,1564 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="基于 NumPy 的 Word2Vec 论文理解与复现实验">
+      
+      
+      
+      
+        <link rel="prev" href="results/neighbors.html">
+      
+      
+        <link rel="next" href="word2vec_numpy_xuexitong.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>论文翻译（原文档） - Word2Vec 表示学习项目</title>
+      
+    
+    
+      <link rel="stylesheet" href="assets/stylesheets/main.484c7ddc.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#efficient-estimation-of-word-representations-in-vector-space" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="index.html" title="Word2Vec 表示学习项目" class="md-header__button md-logo" aria-label="Word2Vec 表示学习项目" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Word2Vec 表示学习项目
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              论文翻译（原文档）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="index.html" title="Word2Vec 表示学习项目" class="md-nav__button md-logo" aria-label="Word2Vec 表示学习项目" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Word2Vec 表示学习项目
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    项目总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    技术原理
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    技术原理
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="theory/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    理论总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="theory/sg_cbow.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Skip-gram 与 CBOW
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="theory/negative_sampling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Negative Sampling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    安装使用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    安装使用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="installation/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    环境与安装
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="installation/training.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    训练流程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="installation/inference.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    推理示例
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实验结果
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    实验结果
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results/index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    结果总览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results/training_log.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    训练过程
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results/neighbors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    近邻词分析
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    附录原稿
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    附录原稿
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    论文翻译（原文档）
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="word2vec_paper_cn_translation.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    论文翻译（原文档）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        摘要（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 引言（翻译）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 引言（翻译）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 本文目标（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 相关工作（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 模型结构（翻译）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 模型结构（翻译）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-nnlm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 前馈神经语言模型 NNLM（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-rnnlm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 循环神经网络语言模型 RNNLM（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 神经网络并行训练（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 新的对数线性模型（翻译）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 新的对数线性模型（翻译）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-cbow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 连续词袋模型 CBOW（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-skip-gram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 连续 Skip-gram 模型（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 实验结果（翻译）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 实验结果（翻译）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 任务定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 准确率最大化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 模型对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 大规模并行训练
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 句子补全任务
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 学到的关系示例（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6 结论（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7 后续工作（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#word2vec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        用这篇论文加深理解 word2vec（学习要点）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="word2vec_numpy_xuexitong.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    实验记录（原文档）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        摘要（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1 引言（翻译）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1 引言（翻译）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 本文目标（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 相关工作（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2 模型结构（翻译）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2 模型结构（翻译）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-nnlm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 前馈神经语言模型 NNLM（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-rnnlm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 循环神经网络语言模型 RNNLM（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 神经网络并行训练（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3 新的对数线性模型（翻译）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3 新的对数线性模型（翻译）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-cbow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 连续词袋模型 CBOW（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-skip-gram" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 连续 Skip-gram 模型（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4 实验结果（翻译）
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4 实验结果（翻译）">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 任务定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 准确率最大化
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 模型对比
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 大规模并行训练
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 句子补全任务
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5 学到的关系示例（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6 结论（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7 后续工作（翻译）
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#word2vec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        用这篇论文加深理解 word2vec（学习要点）
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="efficient-estimation-of-word-representations-in-vector-space">《Efficient Estimation of Word Representations in Vector Space》中文翻译与学习笔记<a class="headerlink" href="#efficient-estimation-of-word-representations-in-vector-space" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>论文作者：Tomas Mikolov, Kai Chen, Greg Corrado, Jeffrey Dean（Google）<br />
+版本：arXiv:1301.3781v3（2013）</p>
+</blockquote>
+<h2 id="_1">摘要（翻译）<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>我们提出了两种新的模型结构，用于在超大规模语料上学习词的连续向量表示。我们通过词相似性任务评估这些表示的质量，并与此前基于不同神经网络结构的最优方法进行比较。实验表明，在计算代价显著更低的情况下，我们获得了更高的准确率。例如，在 16 亿词语料上，1 天以内就可以训练出高质量词向量。进一步地，这些向量在我们设计的句法与语义词相似性测试集上达到了当时最先进水平。</p>
+<hr />
+<h2 id="1">1 引言（翻译）<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<p>许多 NLP 系统把词当作原子符号处理，即词只对应词表索引，不显式建模词与词之间的相似性。这种方式简单、鲁棒，而且在数据足够大时，简单模型往往优于在小数据上训练的复杂模型。典型例子是 N-gram 语言模型，它可以在极大规模文本上训练。</p>
+<p>但在很多任务中，简单扩展数据规模已经接近瓶颈。例如：
+- 语音识别中的高质量转写语料有限；
+- 机器翻译中很多语言对的平行或单语数据规模不够大。</p>
+<p>因此，仅靠“堆数据”并不能持续带来显著收益，必须探索更高阶建模方法。近年来机器学习进展使得复杂模型可以在更大数据上训练，并且普遍优于简单模型。分布式词表示（distributed word representations）就是其中最成功的思路之一。</p>
+<h3 id="11">1.1 本文目标（翻译）<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p>本文目标是：提出能够在“十亿级词数、百万级词表”上高效训练高质量词向量的方法。此前方法通常只在“几亿词规模、50 到 100 维向量”上训练。</p>
+<p>作者希望不仅让“相似词彼此接近”，还要让词向量能够表达更丰富关系。一个经典例子是：</p>
+<p>[
+\text{vec}(
+\text{King})-\text{vec}(\text{Man})+\text{vec}(\text{Woman})\approx\text{vec}(\text{Queen}).
+]</p>
+<p>本文将通过新的模型结构，尽量保持这种“线性规律”（linear regularities），并构建一个覆盖句法与语义关系的测试集来评估。</p>
+<h3 id="12">1.2 相关工作（翻译）<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<p>词的连续表示历史很长。Bengio 等人的 NNLM（前馈神经语言模型）把词向量与语言模型联合学习。后续研究发现词向量可用于改进多种 NLP 任务。不同架构都做过词向量学习，但训练成本往往较高。本文延续早期“先学词向量、再上更复杂语言模型”的思路，重点放在第一步的高效词向量学习。</p>
+<hr />
+<h2 id="2">2 模型结构（翻译）<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<p>作者把训练复杂度写为：</p>
+<p>[
+O = E \times T \times Q
+]</p>
+<p>其中：
+- (E)：训练轮数（epoch）
+- (T)：训练集中词总数
+- (Q)：每个样本的计算复杂度（依模型而定）</p>
+<h3 id="21-nnlm">2.1 前馈神经语言模型 NNLM（翻译）<a class="headerlink" href="#21-nnlm" title="Permanent link">&para;</a></h3>
+<p>NNLM 有输入层、投影层、隐藏层、输出层。输入是前 (N) 个词的 one-hot，映射到投影层后再经隐藏层预测词分布。</p>
+<p>每个样本复杂度：</p>
+<p>[
+Q = N\times D + N\times D\times H + H\times V
+]</p>
+<p>其中：
+- (D)：词向量维度
+- (H)：隐藏层维度
+- (V)：词表大小</p>
+<p>主导项通常是 (H\times V)。实际中常用层次 softmax（如 Huffman 树）把输出开销从 (V) 降到 (\log_2 V) 量级。</p>
+<h3 id="22-rnnlm">2.2 循环神经网络语言模型 RNNLM（翻译）<a class="headerlink" href="#22-rnnlm" title="Permanent link">&para;</a></h3>
+<p>RNNLM 通过循环连接保留历史状态，理论上能表示更复杂模式，也不必固定上下文长度。</p>
+<p>每个样本复杂度：</p>
+<p>[
+Q = H\times H + H\times V
+]</p>
+<p>用层次 softmax 后，输出项可降为 (H\times\log_2(V))，主导项常变为 (H\times H)。</p>
+<h3 id="23">2.3 神经网络并行训练（翻译）<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<p>作者使用 DistBelief 分布式框架并行训练：多副本异步更新参数，结合 mini-batch SGD 和 Adagrad。这样可使用上百模型副本并行，大幅加速大规模训练。</p>
+<hr />
+<h2 id="3">3 新的对数线性模型（翻译）<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<p>作者观察到：传统神经模型的计算瓶颈主要来自非线性隐藏层。于是提出更简单的“无隐藏层”结构，以降低复杂度并扩大可训练语料规模。</p>
+<h3 id="31-cbow">3.1 连续词袋模型 CBOW（翻译）<a class="headerlink" href="#31-cbow" title="Permanent link">&para;</a></h3>
+<p>CBOW 用上下文预测中心词。它去掉非线性隐藏层，把上下文词向量求平均（词序对投影本身不敏感），并可同时利用历史词和未来词。</p>
+<p>训练复杂度：</p>
+<p>[
+Q = N\times D + D\times \log_2(V)
+]</p>
+<p>这里 (N) 是上下文窗口内词数。</p>
+<h3 id="32-skip-gram">3.2 连续 Skip-gram 模型（翻译）<a class="headerlink" href="#32-skip-gram" title="Permanent link">&para;</a></h3>
+<p>Skip-gram 反过来做：给定当前词，预测窗口范围内的上下文词。窗口越大，语义信息更丰富，但计算也更高。作者对远距离词进行较少采样，平衡效果和成本。</p>
+<p>复杂度：</p>
+<p>[
+Q = C\times (D + D\times\log_2(V))
+]</p>
+<p>其中 (C) 是最大窗口距离。</p>
+<hr />
+<h2 id="4">4 实验结果（翻译）<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 任务定义<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<p>作者构建了“语义-句法词关系测试集”：
+- 语义问题 8869 条
+- 句法问题 10675 条</p>
+<p>评估方法采用向量类比：</p>
+<p>[
+\mathbf{x}=\text{vec}(b)-\text{vec}(a)+\text{vec}(c)
+]</p>
+<p>然后在词表中找与 (\mathbf{x}) 余弦最相近的词作为答案。例如：
+- King - Man + Woman (\rightarrow) Queen</p>
+<h3 id="42">4.2 准确率最大化<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<p>作者分析维度与数据量：二者都增加时准确率提升明显；仅增大一方会出现收益递减。结论是应同时扩大训练数据和向量维度。</p>
+<h3 id="43">4.3 模型对比<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
+<p>在相同数据条件下：
+- CBOW 在句法任务上表现很强；
+- Skip-gram 在语义任务上优势明显；
+- 两者都优于当时多种已有词向量方法。</p>
+<h3 id="44">4.4 大规模并行训练<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<p>在 60 亿词 Google News 数据上，分布式训练结果显示：
+- 1000 维 CBOW 与 Skip-gram 都可在较短时间训练；
+- 总体准确率进一步提升，说明“简单结构 + 大数据 + 并行”非常有效。</p>
+<h3 id="45">4.5 句子补全任务<a class="headerlink" href="#45" title="Permanent link">&para;</a></h3>
+<p>在 Microsoft Sentence Completion 挑战上：
+- Skip-gram 单独效果不如最强 RNNLM；
+- 但与 RNNLM 融合后互补明显，达到更高准确率（论文报告约 58.9%）。</p>
+<hr />
+<h2 id="5">5 学到的关系示例（翻译）<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<p>论文展示了大量可解释关系，例如：
+- Paris - France + Italy (\rightarrow) Rome
+- big - bigger + small (\rightarrow) smaller
+- Microsoft - Windows + Google (\rightarrow) Android</p>
+<p>这表明词向量空间不仅编码“相似性”，还编码了“关系方向”。</p>
+<hr />
+<h2 id="6">6 结论（翻译）<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
+<p>本文核心结论：
+1. 不一定要复杂深层结构，简单对数线性模型也可学到高质量词向量。<br />
+2. 由于计算复杂度低，可以在更大语料、更高维度上训练，从而显著提升效果。<br />
+3. CBOW 与 Skip-gram 成为后续大量 NLP 系统的基础组件。  </p>
+<p>作者还指出，这类词向量在情感分析、释义检测、知识库扩展、机器翻译等任务都有潜力。</p>
+<hr />
+<h2 id="7">7 后续工作（翻译）<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
+<p>论文发布后，作者开源了单机多线程 C++ 实现（即后来的 word2vec 工具），训练速度达到“每小时几十亿词”级别，并发布了在超大语料训练的词向量。这直接推动了词向量在工业与学术中的广泛使用。</p>
+<hr />
+<h2 id="word2vec">用这篇论文加深理解 word2vec（学习要点）<a class="headerlink" href="#word2vec" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>先抓核心思想</strong>：word2vec 不是“预测句子”，而是通过局部上下文预测任务，学习词的分布式表示。  </li>
+<li><strong>区分两种架构</strong>：</li>
+<li>CBOW：上下文 (\rightarrow) 中心词，快且稳；</li>
+<li>Skip-gram：中心词 (\rightarrow) 上下文，通常语义更强。  </li>
+<li><strong>理解为什么能做类比</strong>：训练目标让共现模式映射到向量空间，很多语言关系会表现为近似线性变换。  </li>
+<li><strong>理解工程关键</strong>：层次 softmax、负采样、并行训练，决定了它为何能在大数据上跑得动。  </li>
+<li><strong>理解局限</strong>：词向量是静态表示，一词多义混在同一向量里，这也是后续上下文表示模型（如 ELMo/BERT）发展的动因之一。  </li>
+</ol>
+<p>如果你要写学习通作业，可以直接按“语料-模型-训练复杂度-类比实验-结论”这条线来讲，老师会很容易看出你理解了论文主干。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["navigation.sections", "navigation.expand", "navigation.top", "search.suggest", "search.highlight"], "search": "assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
