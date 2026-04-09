@@ -1,0 +1,9 @@
+﻿site_name: NLP 学习文档（测试）
+site_description: MkDocs generate test
+theme:
+  name: material
+  language: zh
+nav:
+  - 首页: index.md
+  - 论文翻译: word2vec_paper_cn_translation.md
+  - Word2Vec实验: word2vec_numpy_xuexitong.md
